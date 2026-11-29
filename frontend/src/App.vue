@@ -20,6 +20,10 @@ async function logout() {
   <header class="topbar">
     <h1>💸 Catatan Pengeluaran Mahasiswa</h1>
     <div v-if="auth.isLoggedIn" class="user">
+      <nav class="nav">
+        <RouterLink :to="{ name: 'expenses' }">Pengeluaran</RouterLink>
+        <RouterLink :to="{ name: 'budgets' }">Anggaran</RouterLink>
+      </nav>
       <span>{{ auth.user?.name }}</span>
       <button class="btn btn-light" @click="logout">Logout</button>
     </div>
@@ -33,7 +37,7 @@ async function logout() {
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: -apple-system, 'Segoe UI', Arial, sans-serif; background: #f3f4f8; color: #1f2937; }
-.topbar { background: #1e3a5f; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.topbar { background: #1e3a5f; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;}
 .topbar h1 { margin: 0; font-size: 1.15rem; }
 .user { display: flex; align-items: center; gap: 12px; }
 .container { max-width: 860px; margin: 24px auto; padding: 0 16px; }
@@ -48,4 +52,7 @@ input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd
 .error ul { margin: 6px 0 0; padding-left: 18px; }
 .ok { background: #dcfce7; color: #166534; padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-size: .9rem; }
 .muted { color: #6b7280; font-size: .9rem; }
+.nav { display: flex; gap: 12px; }
+.nav a { color: #fff; text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+.nav a.router-link-active { background: rgba(255, 255, 255, .2); }
 </style>
