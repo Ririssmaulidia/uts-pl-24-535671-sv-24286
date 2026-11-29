@@ -19,4 +19,17 @@ class BudgetTest extends TestCase
         $this->putJson('/api/budgets', ['category' => 'Tidak-ada', 'month' => '2026-11', 'limit_amount' => 500000])->assertStatus(422);
         $this->putJson('/api/budgets', ['category' => 'Makan', 'month' => '11-2026', 'limit_amount' => 500000])->assertStatus(422);
     }
+    
+    public function test_put_twice_updates_existing_budget_not_duplicate(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $payload = ['category' => 'Makan', 'month' => '2026-11', 'limit_amount' => 500000];
+
+        $this->putJson('/api/budgets', $payload)->assertStatus(201);
+        $this->putJson('/api/budgets', [...$payload, 'limit_amount' => 750000])->assertStatus(200);
+
+        $this->assertSame(1, $user->budgets()->count());
+        $this->assertSame(750000, $user->budgets()->first()->limit_amount);
+    }
 }
