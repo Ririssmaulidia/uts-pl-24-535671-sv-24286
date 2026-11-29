@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info: { title: Budget API, version: 1.0.0 }
+security: [{ bearerAuth: [] }]
+paths:
+  /api/budgets:
+    put:
+      summary: Simpan atau ubah anggaran
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category, month, limit_amount]
+              properties:
+                category: { type: string, enum: [Makan, Transport, Kuliah, Hiburan, Lainnya] }
+                month: { type: string, example: "2026-11", pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
+                limit_amount: { type: integer, minimum: 1 }
+      responses:
+        "201": { description: Anggaran baru dibuat }
+        "200": { description: Anggaran lama diubah }
+        "401": { description: Tanpa token }
+        "422": { description: Validasi gagal }
+  /api/budgets/{month}:
+    get:
+      summary: Anggaran, terpakai, sisa, dan status per kategori
+      parameters:
+        - { name: month, in: path, required: true, schema: { type: string, example: "2026-11" } }
+      responses:
+        "200": { description: Daftar status per kategori }
+        "401": { description: Tanpa token }
+        "422": { description: Format bulan salah }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
