@@ -59,7 +59,7 @@ services:
       CACHE_STORE: file
       QUEUE_CONNECTION: sync
       SEED_USER_EMAIL: ${SEED_USER_EMAIL:-mahasiswa@example.com}
-      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-password123}
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:?Isi SEED_USER_PASSWORD di file .env}
     ports:
       # Dibuka ke laptop agar bisa diuji dengan Postman.
       - "${BACKEND_PORT:-8000}:8000"

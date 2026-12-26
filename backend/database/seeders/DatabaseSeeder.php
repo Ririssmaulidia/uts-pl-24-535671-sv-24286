@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
             ['email' => env('SEED_USER_EMAIL', 'mahasiswa@example.com')],
             [
                 'name' => 'Mahasiswa Demo',
-                'password' => env('SEED_USER_PASSWORD', 'password123'),
+                'password' => env('SEED_USER_PASSWORD') ?: throw new \RuntimeException('SEED_USER_PASSWORD belum diisi.'),
             ],
         );
 
