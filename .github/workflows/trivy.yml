@@ -1,0 +1,28 @@
+name: Trivy
+
+on:
+  push:
+    branches: [main, dev, "feature/**"]
+  schedule:
+    - cron: "0 3 * * 1"   # tiap Senin 03:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t scan-${{ matrix.target }}:ci ./${{ matrix.target }}
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: scan-${{ matrix.target }}:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
