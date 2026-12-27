@@ -1,25 +1,21 @@
 # syntax=docker/dockerfile:1
 
-# Versi dikunci (seri PHP 8.4), bukan tag yang mengambang.
-# PHP 8.2 berakhir dukungan keamanannya 31 Des 2026; Laravel 13 mendukung PHP 8.3-8.5.
-FROM php:8.4-cli-alpine
+# Versi dikunci sampai digest: build hari ini dan bulan depan memakai image yang sama.
+FROM php:8.4-cli-alpine@sha256:b58f9a66fe9734250fc42818edc77d679a071a83cefdcda87b21b668a91094b1
 
-# git & unzip dipakai Composer. pdo_mysql dibangun dari sumber PHP, jadi
-# alat kompilasi dipasang sementara (virtual package) lalu dibuang.
-# $PHPIZE_DEPS sengaja tanpa tanda kutip: isinya daftar paket dipisah spasi.
 # hadolint ignore=DL3018,SC2086
 RUN apk add --no-cache git unzip \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
     && docker-php-ext-install pdo_mysql \
     && apk del .build-deps
 
-# Biner Composer dari image resminya (versi mayor dikunci).
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# User tanpa hak istimewa (UID tetap supaya konsisten antar build).
+RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 
 WORKDIR /var/www/html
 
-# Layer yang JARANG berubah di atas: composer.json dan composer.lock disalin
-# dan dipasang SEBELUM kode aplikasi, supaya cache lapisan awet.
 COPY composer.json composer.lock ./
 RUN composer install \
         --no-dev \
@@ -28,16 +24,17 @@ RUN composer install \
         --prefer-dist \
         --no-interaction
 
-# Layer yang SERING berubah di bawah: kode aplikasi.
-COPY . .
+# Kepemilikan diatur saat menyalin, bukan dengan menghapus USER.
+COPY --chown=app:app . .
 
 RUN composer dump-autoload --optimize --no-dev \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R app:app storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
+
+USER app
 
 EXPOSE 8000
 
-# TIDAK ada nilai rahasia di sini. APP_KEY, DB_PASSWORD, dll. disuntikkan
-# lewat environment saat container dijalankan (lihat docker-compose.yml).
-# --no-reload: agar variabel environment dari Docker dipakai apa adanya.
+# TIDAK ada nilai rahasia di sini. Semua disuntikkan lewat environment saat container jalan.
 CMD ["sh", "-c", "php artisan migrate --force && php artisan db:seed --force && exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload"]
