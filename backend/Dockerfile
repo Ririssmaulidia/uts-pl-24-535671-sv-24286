@@ -4,7 +4,8 @@
 FROM php:8.4-cli-alpine@sha256:b58f9a66fe9734250fc42818edc77d679a071a83cefdcda87b21b668a91094b1
 
 # hadolint ignore=DL3018,SC2086
-RUN apk add --no-cache git unzip \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache git unzip \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
     && docker-php-ext-install pdo_mysql \
     && apk del .build-deps

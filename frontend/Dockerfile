@@ -21,6 +21,10 @@ RUN npm run build
 # ── Tahap 2: menyajikan hasil build (Nginx) ─────────────────
 # Image akhir hanya berisi Nginx + folder dist. TIDAK ada node_modules.
 FROM nginxinc/nginx-unprivileged:1.28-alpine AS runtime
+USER root
+# hadolint ignore=DL3017
+RUN apk upgrade --no-cache
+USER nginx
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
