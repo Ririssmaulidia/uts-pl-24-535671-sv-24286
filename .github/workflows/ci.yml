@@ -38,11 +38,10 @@ jobs:
 
       - name: Pastikan GitHub Secrets sudah dibuat
         env:
-          APP_KEY: ${{ secrets.APP_KEY }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
-          if [ -z "$APP_KEY" ] || [ -z "$DB_PASSWORD" ]; then
-            echo "::error::Secret APP_KEY dan/atau DB_PASSWORD belum dibuat (Settings > Secrets and variables > Actions)."
+          if [ -z "$DB_PASSWORD" ]; then
+            echo "::error::Secret DB_PASSWORD belum dibuat (Settings > Secrets and variables > Actions)."
             exit 1
           fi
 
@@ -59,7 +58,6 @@ jobs:
       - name: Jalankan php artisan test
         env:
           APP_ENV: testing
-          APP_KEY: ${{ secrets.APP_KEY }}
           DB_CONNECTION: mysql
           DB_HOST: 127.0.0.1
           DB_PORT: 3306

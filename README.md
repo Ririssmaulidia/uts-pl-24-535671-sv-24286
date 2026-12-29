@@ -20,7 +20,7 @@ docker compose up -d --build
 - Aplikasi (Vue): http://localhost:8080
 - API langsung (untuk Postman): http://localhost:8000/api
 - Login demo: `SEED_USER_EMAIL` / `SEED_USER_PASSWORD` dari `.env`
-  (bawaan: `mahasiswa@example.com` / `password123`)
+  (bawaan: `mahasiswa@example.com` / `.env`)
 
 Data MySQL disimpan di named volume `db_data`, jadi tetap ada setelah
 `docker compose down` lalu `docker compose up -d`.

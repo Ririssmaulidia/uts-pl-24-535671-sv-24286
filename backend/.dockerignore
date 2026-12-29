@@ -29,3 +29,5 @@ phpunit.xml
 Dockerfile
 Dockerfile.*
 .dockerignore
+.phpunit.result.cache
+phpunit.xml.dist
