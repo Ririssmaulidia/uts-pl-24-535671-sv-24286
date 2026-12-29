@@ -11,3 +11,10 @@ dist
 *.log
 Dockerfile
 .dockerignore
+
+# File pengujian tidak dibutuhkan di image runtime.
+*.test.js
+*.spec.js
+tests
+__tests__
+coverage
